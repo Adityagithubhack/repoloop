@@ -1,0 +1,115 @@
+export type Category =
+  | "Website"
+  | "AI / ML"
+  | "Cyber Security"
+  | "Mobile App"
+  | "Game"
+  | "Bot / Automation"
+  | "Data"
+  | "Tools / CLI"
+  | "Other";
+
+export interface RepoCardData {
+  fullName: string;
+  name: string;
+  owner: string;
+  ownerAvatar: string;
+  description: string;
+  language: string | null;
+  stars: number;
+  forks: number;
+  topics: string[];
+  url: string;
+  homepage: string | null;
+  category: Category;
+  updatedAt: string;
+}
+
+const SEED_REPOS = [
+  "Adityagithubhack/Automation-Hub-Brahma",
+  "Adityagithubhack/twiggy-genie",
+  "Adityagithubhack/pulsewatch",
+  "Adityagithubhack/telegram-vip-bot",
+  "Adityagithubhack/portfolio",
+];
+
+const CATEGORY_SIGNALS: Array<{ category: Category; words: string[] }> = [
+  { category: "Cyber Security", words: ["security", "cyber", "pentest", "vulnerability", "exploit", "ctf"] },
+  { category: "Bot / Automation", words: ["telegram", "discord bot", "-bot", "telegrambot", "chatbot"] },
+  { category: "AI / ML", words: [" ai ", "ai-", "machine-learning", "llm", "gpt", "neural", "genie", "mcp"] },
+  { category: "Mobile App", words: ["android", "ios", "flutter", "react-native", "mobile app"] },
+  { category: "Tools / CLI", words: ["cli", "utility", "monitoring", "observability", "uptime", "file-manager", "devops"] },
+  { category: "Website", words: ["portfolio", "website", "landing page", "frontend"] },
+  { category: "Game", words: ["game", "unity", "godot", "pygame"] },
+  { category: "Data", words: ["dataset", "data pipeline", "visualization", "etl"] },
+];
+
+export function categorise(signals: string[]): Category {
+  const haystack = ` ${signals.join(" ").toLowerCase()} `;
+  for (const { category, words } of CATEGORY_SIGNALS) {
+    if (words.some((word) => haystack.includes(word))) return category;
+  }
+  return "Other";
+}
+
+interface GitHubRepo {
+  full_name: string;
+  name: string;
+  owner: { login: string; avatar_url: string };
+  description: string | null;
+  language: string | null;
+  stargazers_count: number;
+  forks_count: number;
+  topics?: string[];
+  html_url: string;
+  homepage: string | null;
+  updated_at: string;
+}
+
+async function fetchRepo(fullName: string): Promise<RepoCardData | null> {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${fullName}`, {
+      headers: { Accept: "application/vnd.github+json" },
+      next: { revalidate: 3600 },
+    });
+    if (!res.ok) return null;
+    const repo = (await res.json()) as GitHubRepo;
+    const topics = repo.topics ?? [];
+    return {
+      fullName: repo.full_name,
+      name: repo.name,
+      owner: repo.owner.login,
+      ownerAvatar: repo.owner.avatar_url,
+      description: repo.description ?? "No description yet.",
+      language: repo.language,
+      stars: repo.stargazers_count,
+      forks: repo.forks_count,
+      topics,
+      url: repo.html_url,
+      homepage: repo.homepage || null,
+      category: categorise([repo.name, repo.description ?? "", repo.language ?? "", ...topics]),
+      updatedAt: repo.updated_at,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function getSeedRepos(): Promise<RepoCardData[]> {
+  const repos = await Promise.all(SEED_REPOS.map(fetchRepo));
+  return repos.filter((repo): repo is RepoCardData => repo !== null);
+}
+
+export const LANGUAGE_COLOURS: Record<string, string> = {
+  TypeScript: "#3178c6",
+  JavaScript: "#f1e05a",
+  Python: "#3572A5",
+  Java: "#b07219",
+  HTML: "#e34c26",
+  CSS: "#563d7c",
+  Go: "#00ADD8",
+  Rust: "#dea584",
+  "C++": "#f34b7d",
+  Dart: "#00B4AB",
+  Shell: "#89e051",
+};
