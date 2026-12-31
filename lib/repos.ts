@@ -36,6 +36,7 @@ const SEED_REPOS = [
 const CATEGORY_SIGNALS: Array<{ category: Category; words: string[] }> = [
   { category: "Cyber Security", words: ["security", "cyber", "pentest", "vulnerability", "exploit", "ctf"] },
   { category: "Bot / Automation", words: ["telegram", "discord bot", "-bot", "telegrambot", "chatbot"] },
+  { category: "Website", words: ["portfolio"] },
   { category: "AI / ML", words: [" ai ", "ai-", "machine-learning", "llm", "gpt", "neural", "genie", "mcp"] },
   { category: "Mobile App", words: ["android", "ios", "flutter", "react-native", "mobile app"] },
   { category: "Tools / CLI", words: ["cli", "utility", "monitoring", "observability", "uptime", "file-manager", "devops"] },
