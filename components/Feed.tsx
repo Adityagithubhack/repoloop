@@ -1,11 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { LANGUAGE_COLOURS, type Category, type RepoCardData } from "@/lib/repos";
 
-const FILTERS: Array<"All" | Category> = [
-  "All",
+const CATEGORIES: Category[] = [
   "Website",
   "AI / ML",
   "Cyber Security",
@@ -17,78 +16,423 @@ const FILTERS: Array<"All" | Category> = [
   "Other",
 ];
 
-function RepoCard({ repo }: { repo: RepoCardData }) {
+type Filter = "All" | Category;
+type Sort = "trending" | "recent" | "name";
+
+const CATEGORY_COLOURS: Record<Filter, string> = {
+  All: "#6e8cff",
+  Website: "#38bdf8",
+  "AI / ML": "#a78bfa",
+  "Cyber Security": "#f87171",
+  "Mobile App": "#34d399",
+  Game: "#fbbf24",
+  "Bot / Automation": "#fb923c",
+  Data: "#2dd4bf",
+  "Tools / CLI": "#94a3b8",
+  Other: "#64748b",
+};
+
+function Icon({ path }: { path: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={path} />
+    </svg>
+  );
+}
+
+const ICONS = {
+  home: "M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z",
+  explore: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm3.5-12.5-2 5-5 2 2-5z",
+  saved: "M6 3h12v18l-6-4.5L6 21z",
+  profile: "M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm-7 9a7 7 0 0 1 14 0",
+  search: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.3-4.3",
+  plus: "M12 5v14M5 12h14",
+  loop: "M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6",
+};
+
+function timeAgo(iso: string): string {
+  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
+  if (days <= 0) return "updated today";
+  if (days === 1) return "updated yesterday";
+  if (days < 30) return `updated ${days} days ago`;
+  const months = Math.floor(days / 30);
+  return months === 1 ? "updated a month ago" : `updated ${months} months ago`;
+}
+
+function Meta({ repo }: { repo: RepoCardData }) {
   const colour = repo.language ? LANGUAGE_COLOURS[repo.language] ?? "#8b949e" : "#8b949e";
   return (
-    <article className="card">
+    <div className="card-meta">
+      {repo.language && (
+        <span>
+          <i className="dot" style={{ background: colour }} /> {repo.language}
+        </span>
+      )}
+      <span aria-label={`${repo.stars} stars on GitHub`}>★ {repo.stars}</span>
+      <span aria-label={`${repo.forks} forks on GitHub`}>⑂ {repo.forks}</span>
+      <span className="meta-time">{timeAgo(repo.updatedAt)}</span>
+      {repo.homepage && (
+        <a href={repo.homepage} target="_blank" rel="noreferrer" className="live-link">
+          Live site ↗
+        </a>
+      )}
+    </div>
+  );
+}
+
+function Topics({ repo, max }: { repo: RepoCardData; max: number }) {
+  if (repo.topics.length === 0) return null;
+  return (
+    <div className="topics">
+      {repo.topics.slice(0, max).map((topic) => (
+        <span key={topic} className="topic">
+          {topic}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function RepoCard({ repo, index }: { repo: RepoCardData; index: number }) {
+  return (
+    <article className="card" style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}>
       <div className="card-top">
-        <Image src={repo.ownerAvatar} alt="" width={28} height={28} className="avatar" />
+        <Image src={repo.ownerAvatar} alt="" width={34} height={34} className="avatar" />
         <div className="card-title">
           <a href={repo.url} target="_blank" rel="noreferrer">
             {repo.owner} / <strong>{repo.name}</strong>
           </a>
-          <span className="category">{repo.category}</span>
+          <span className="category" style={{ color: CATEGORY_COLOURS[repo.category] }}>
+            {repo.category}
+          </span>
         </div>
       </div>
       <p className="description">{repo.description}</p>
-      {repo.topics.length > 0 && (
-        <div className="topics">
-          {repo.topics.slice(0, 4).map((topic) => (
-            <span key={topic} className="topic">
-              {topic}
+      <Topics repo={repo} max={4} />
+      <Meta repo={repo} />
+    </article>
+  );
+}
+
+function FeaturedCard({ repo }: { repo: RepoCardData }) {
+  return (
+    <article className="featured">
+      <div className="featured-main">
+        <span className="featured-tag">Featured</span>
+        <div className="card-top">
+          <Image src={repo.ownerAvatar} alt="" width={44} height={44} className="avatar" />
+          <div className="card-title">
+            <a href={repo.url} target="_blank" rel="noreferrer" className="featured-name">
+              {repo.owner} / <strong>{repo.name}</strong>
+            </a>
+            <span className="category" style={{ color: CATEGORY_COLOURS[repo.category] }}>
+              {repo.category}
             </span>
-          ))}
+          </div>
         </div>
-      )}
-      <div className="card-meta">
-        {repo.language && (
-          <span>
-            <i className="dot" style={{ background: colour }} /> {repo.language}
-          </span>
-        )}
-        <span aria-label={`${repo.stars} stars on GitHub`}>★ {repo.stars}</span>
-        <span aria-label={`${repo.forks} forks on GitHub`}>⑂ {repo.forks}</span>
-        {repo.homepage && (
-          <a href={repo.homepage} target="_blank" rel="noreferrer" className="live-link">
-            Live site ↗
-          </a>
-        )}
+        <p className="featured-description">{repo.description}</p>
+        <Topics repo={repo} max={6} />
+        <Meta repo={repo} />
+      </div>
+      <div className="featured-side" aria-hidden="true">
+        <span className="featured-initial">{repo.name.charAt(0).toUpperCase()}</span>
+        <span className="featured-lang">{repo.language ?? "Code"}</span>
       </div>
     </article>
   );
 }
 
 export default function Feed({ repos }: { repos: RepoCardData[] }) {
-  const [filter, setFilter] = useState<"All" | Category>("All");
-  const visible = useMemo(
-    () => (filter === "All" ? repos : repos.filter((repo) => repo.category === filter)),
-    [filter, repos],
+  const [filter, setFilter] = useState<Filter>("All");
+  const [sort, setSort] = useState<Sort>("trending");
+  const [query, setQuery] = useState("");
+  const [toast, setToast] = useState<string | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 2600);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  const counts = useMemo(() => {
+    const map = new Map<Filter, number>([["All", repos.length]]);
+    for (const category of CATEGORIES) {
+      map.set(category, repos.filter((repo) => repo.category === category).length);
+    }
+    return map;
+  }, [repos]);
+
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = repos.filter((repo) => {
+      if (filter !== "All" && repo.category !== filter) return false;
+      if (!q) return true;
+      return [repo.fullName, repo.description, repo.language ?? "", ...repo.topics]
+        .join(" ")
+        .toLowerCase()
+        .includes(q);
+    });
+    const sorted = [...list];
+    if (sort === "trending") sorted.sort((a, b) => b.stars - a.stars || b.forks - a.forks);
+    if (sort === "recent") sorted.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    if (sort === "name") sorted.sort((a, b) => a.name.localeCompare(b.name));
+    return sorted;
+  }, [repos, filter, query, sort]);
+
+  const trending = useMemo(
+    () => [...repos].sort((a, b) => b.stars - a.stars || b.forks - a.forks).slice(0, 5),
+    [repos],
   );
 
+  const [featured, ...rest] = visible;
+  const soon = (what: string) => setToast(`${what} is opening soon.`);
+  const goExplore = () => {
+    setFilter("All");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    searchRef.current?.focus();
+  };
+
+  const navItems = [
+    { label: "Feed", icon: ICONS.home, active: true, action: () => setFilter("All") },
+    { label: "Explore", icon: ICONS.explore, active: false, action: goExplore },
+    { label: "Playlists", icon: ICONS.saved, active: false, action: () => soon("Playlists") },
+    { label: "Profile", icon: ICONS.profile, active: false, action: () => soon("Profiles") },
+  ];
+
   return (
-    <section className="feed" aria-label="Repository feed">
-      <div className="filters" role="tablist" aria-label="Filter by category">
-        {FILTERS.map((item) => (
-          <button
-            key={item}
-            role="tab"
-            aria-selected={filter === item}
-            className={filter === item ? "chip chip-active" : "chip"}
-            onClick={() => setFilter(item)}
-          >
-            {item}
-          </button>
-        ))}
-      </div>
-      {visible.length === 0 ? (
-        <p className="empty">No repositories in this category yet. Be the first to add one.</p>
-      ) : (
-        <div className="grid">
-          {visible.map((repo) => (
-            <RepoCard key={repo.fullName} repo={repo} />
+    <div className="app">
+      <aside className="sidebar">
+        <span className="logo">
+          <span className="logo-mark" aria-hidden="true">
+            <Icon path={ICONS.loop} />
+          </span>
+          <span className="logo-text">RepoLoop</span>
+        </span>
+
+        <nav className="side-nav" aria-label="Main">
+          {navItems.map((item) => (
+            <button
+              key={item.label}
+              className={item.active ? "side-link side-link-active" : "side-link"}
+              onClick={item.action}
+            >
+              <Icon path={item.icon} />
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="side-section">
+          <h2>Categories</h2>
+          {(["All", ...CATEGORIES] as Filter[]).map((item) => (
+            <button
+              key={item}
+              className={filter === item ? "side-cat side-cat-active" : "side-cat"}
+              onClick={() => setFilter(item)}
+              aria-pressed={filter === item}
+            >
+              <i className="dot" style={{ background: CATEGORY_COLOURS[item] }} />
+              <span>{item}</span>
+              <em>{counts.get(item) ?? 0}</em>
+            </button>
           ))}
         </div>
+
+        <button className="submit-btn" onClick={() => soon("Repo submissions")}>
+          <Icon path={ICONS.plus} />
+          <span>Submit a repo</span>
+        </button>
+        <p className="side-note">Submissions opening soon.</p>
+      </aside>
+
+      <main className="main">
+        <header className="topbar">
+          <span className="logo topbar-logo">
+            <span className="logo-mark" aria-hidden="true">
+              <Icon path={ICONS.loop} />
+            </span>
+            RepoLoop
+          </span>
+          <label className="search">
+            <Icon path={ICONS.search} />
+            <input
+              ref={searchRef}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search repos, topics, languages"
+              aria-label="Search repositories"
+            />
+            {query && (
+              <button className="search-clear" onClick={() => setQuery("")} aria-label="Clear search">
+                ×
+              </button>
+            )}
+          </label>
+          <button className="topbar-submit" onClick={() => soon("Repo submissions")}>
+            <Icon path={ICONS.plus} />
+            <span>Submit</span>
+          </button>
+        </header>
+
+        <section className="hero">
+          <h1>Your repo deserves a real review.</h1>
+          <p>
+            Drop in your repository. RepoLoop files it under the right category on its
+            own and puts it in front of developers in your field. Review their work,
+            and yours gets reviewed in return.
+          </p>
+          <div className="hero-stats">
+            <span>
+              <strong>{repos.length}</strong> repos in the feed
+            </span>
+            <span>
+              <strong>{CATEGORIES.filter((c) => (counts.get(c) ?? 0) > 0).length}</strong>{" "}
+              categories live
+            </span>
+            <span>Honest reviews, voluntary likes</span>
+          </div>
+        </section>
+
+        <div className="stories" role="tablist" aria-label="Filter by category">
+          {(["All", ...CATEGORIES] as Filter[]).map((item) => (
+            <button
+              key={item}
+              role="tab"
+              aria-selected={filter === item}
+              className={filter === item ? "story story-active" : "story"}
+              onClick={() => setFilter(item)}
+            >
+              <span
+                className="story-ring"
+                style={{ borderColor: CATEGORY_COLOURS[item] }}
+              >
+                <span className="story-initial">
+                  {item === "All" ? "∞" : item.charAt(0)}
+                </span>
+              </span>
+              <span className="story-label">{item}</span>
+            </button>
+          ))}
+        </div>
+
+        <section className="feed" aria-label="Repository feed">
+          <div className="feed-head">
+            <h2>{filter === "All" ? "For you" : filter}</h2>
+            <label className="sort">
+              <span>Sort</span>
+              <select
+                value={sort}
+                onChange={(event) => setSort(event.target.value as Sort)}
+                aria-label="Sort repositories"
+              >
+                <option value="trending">Trending</option>
+                <option value="recent">Recently updated</option>
+                <option value="name">Name A to Z</option>
+              </select>
+            </label>
+          </div>
+
+          {visible.length === 0 ? (
+            <div className="empty">
+              <p>
+                {query
+                  ? `Nothing matches "${query}" here yet.`
+                  : "No repositories in this category yet. Be the first to add one."}
+              </p>
+              {(query || filter !== "All") && (
+                <button
+                  className="empty-clear"
+                  onClick={() => {
+                    setQuery("");
+                    setFilter("All");
+                  }}
+                >
+                  Show everything
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              {featured && <FeaturedCard repo={featured} />}
+              {rest.length > 0 && (
+                <div className="grid">
+                  {rest.map((repo, index) => (
+                    <RepoCard key={repo.fullName} repo={repo} index={index} />
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </section>
+
+        <footer className="footer">
+          <span>RepoLoop</span>
+          <span>Honest reviews. Voluntary likes. No star farming.</span>
+        </footer>
+      </main>
+
+      <aside className="rail">
+        <section className="rail-card">
+          <h2>Trending now</h2>
+          {trending.map((repo) => (
+            <a
+              key={repo.fullName}
+              className="rail-repo"
+              href={repo.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Image src={repo.ownerAvatar} alt="" width={30} height={30} className="avatar" />
+              <span className="rail-repo-text">
+                <strong>{repo.name}</strong>
+                <em>
+                  {repo.category} · ★ {repo.stars}
+                </em>
+              </span>
+            </a>
+          ))}
+        </section>
+
+        <section className="rail-card">
+          <h2>How it works</h2>
+          <ol className="how">
+            <li>Add your repository and it gets categorised automatically.</li>
+            <li>Review repos in your field with real, structured feedback.</li>
+            <li>Your repo enters the queue and gets reviewed in return.</li>
+          </ol>
+          <p className="rail-note">Likes stay voluntary, always.</p>
+        </section>
+      </aside>
+
+      <nav className="tabbar" aria-label="Main">
+        {navItems.map((item) => (
+          <button
+            key={item.label}
+            className={item.active ? "tab tab-active" : "tab"}
+            onClick={item.action}
+          >
+            <Icon path={item.icon} />
+            <span>{item.label}</span>
+          </button>
+        ))}
+      </nav>
+
+      {toast && (
+        <div className="toast" role="status">
+          {toast}
+        </div>
       )}
-    </section>
+    </div>
   );
 }
