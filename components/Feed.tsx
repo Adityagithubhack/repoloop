@@ -478,11 +478,11 @@ export default function Feed({ repos }: { repos: RepoCardData[] }) {
 
         <section className="rail-card">
           <h2>How it works</h2>
-          <ol className="how">
+          <ul className="how">
             <li>Add your repository and it gets categorised automatically.</li>
             <li>Review repos in your field with real, structured feedback.</li>
             <li>Your repo enters the queue and gets reviewed in return.</li>
-          </ol>
+          </ul>
           <p className="rail-note">Likes stay voluntary, always.</p>
         </section>
       </aside>
