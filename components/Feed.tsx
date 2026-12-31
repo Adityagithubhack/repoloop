@@ -194,12 +194,16 @@ export default function Feed({ repos }: { repos: RepoCardData[] }) {
     return map;
   }, [repos]);
 
+  const searching = query.trim().length > 0;
+
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = repos.filter((repo) => {
-      if (filter !== "All" && repo.category !== filter) return false;
+      // Search always looks across every category; the category
+      // filter only applies while browsing without a search term.
+      if (!q && filter !== "All" && repo.category !== filter) return false;
       if (!q) return true;
-      return [repo.fullName, repo.description, repo.language ?? "", ...repo.topics]
+      return [repo.fullName, repo.description, repo.language ?? "", repo.category, ...repo.topics]
         .join(" ")
         .toLowerCase()
         .includes(q);
@@ -218,14 +222,19 @@ export default function Feed({ repos }: { repos: RepoCardData[] }) {
 
   const [featured, ...rest] = visible;
   const soon = (what: string) => setToast(`${what} is opening soon.`);
+  const selectCategory = (item: Filter) => {
+    setFilter(item);
+    setQuery("");
+  };
   const goExplore = () => {
     setFilter("All");
+    setQuery("");
     window.scrollTo({ top: 0, behavior: "smooth" });
     searchRef.current?.focus();
   };
 
   const navItems = [
-    { label: "Feed", icon: ICONS.home, active: true, action: () => setFilter("All") },
+    { label: "Feed", icon: ICONS.home, active: true, action: () => selectCategory("All") },
     { label: "Explore", icon: ICONS.explore, active: false, action: goExplore },
     { label: "Playlists", icon: ICONS.saved, active: false, action: () => soon("Playlists") },
     { label: "Profile", icon: ICONS.profile, active: false, action: () => soon("Profiles") },
@@ -259,9 +268,9 @@ export default function Feed({ repos }: { repos: RepoCardData[] }) {
           {(["All", ...CATEGORIES] as Filter[]).map((item) => (
             <button
               key={item}
-              className={filter === item ? "side-cat side-cat-active" : "side-cat"}
-              onClick={() => setFilter(item)}
-              aria-pressed={filter === item}
+              className={!searching && filter === item ? "side-cat side-cat-active" : "side-cat"}
+              onClick={() => selectCategory(item)}
+              aria-pressed={!searching && filter === item}
             >
               <i className="dot" style={{ background: CATEGORY_COLOURS[item] }} />
               <span>{item}</span>
@@ -291,7 +300,7 @@ export default function Feed({ repos }: { repos: RepoCardData[] }) {
               ref={searchRef}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search repos, topics, languages"
+              placeholder="Search all categories"
               aria-label="Search repositories"
             />
             {query && (
@@ -349,9 +358,9 @@ export default function Feed({ repos }: { repos: RepoCardData[] }) {
             <button
               key={item}
               role="tab"
-              aria-selected={filter === item}
-              className={filter === item ? "story story-active" : "story"}
-              onClick={() => setFilter(item)}
+              aria-selected={!searching && filter === item}
+              className={!searching && filter === item ? "story story-active" : "story"}
+              onClick={() => selectCategory(item)}
             >
               <span
                 className="story-ring"
@@ -377,7 +386,21 @@ export default function Feed({ repos }: { repos: RepoCardData[] }) {
 
         <section className="feed" aria-label="Repository feed">
           <div className="feed-head">
-            <h2>{filter === "All" ? "For you" : filter}</h2>
+            <div>
+              <h2>
+                {searching
+                  ? `Results for "${query.trim()}"`
+                  : filter === "All"
+                    ? "For you"
+                    : filter}
+              </h2>
+              {searching && (
+                <p className="feed-note">
+                  Searching all categories · {visible.length}{" "}
+                  {visible.length === 1 ? "repo" : "repos"} found
+                </p>
+              )}
+            </div>
             <label className="sort">
               <span>Sort</span>
               <select
@@ -395,20 +418,20 @@ export default function Feed({ repos }: { repos: RepoCardData[] }) {
           {visible.length === 0 ? (
             <div className="empty">
               <p>
-                {query
-                  ? `Nothing matches "${query}" here yet.`
+                {searching
+                  ? `Nothing matches "${query.trim()}" in any category yet. Try a shorter word, a topic, or a language.`
                   : "No repositories in this category yet. Be the first to add one."}
               </p>
-              {(query || filter !== "All") && (
-                <button
-                  className="empty-clear"
-                  onClick={() => {
-                    setQuery("");
-                    setFilter("All");
-                  }}
-                >
-                  Show everything
+              {searching ? (
+                <button className="empty-clear" onClick={() => setQuery("")}>
+                  Clear search
                 </button>
+              ) : (
+                filter !== "All" && (
+                  <button className="empty-clear" onClick={() => selectCategory("All")}>
+                    Show everything
+                  </button>
+                )
               )}
             </div>
           ) : (

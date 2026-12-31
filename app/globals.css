@@ -480,6 +480,12 @@ button {
   letter-spacing: -0.02em;
 }
 
+.feed-note {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
 .sort {
   display: flex;
   align-items: center;
