@@ -157,7 +157,28 @@ export default function Feed({ repos }: { repos: RepoCardData[] }) {
   const [sort, setSort] = useState<Sort>("trending");
   const [query, setQuery] = useState("");
   const [toast, setToast] = useState<string | null>(null);
+  const [storiesScroll, setStoriesScroll] = useState({ left: false, right: true });
   const searchRef = useRef<HTMLInputElement>(null);
+  const storiesRef = useRef<HTMLDivElement>(null);
+
+  const updateStoriesScroll = () => {
+    const el = storiesRef.current;
+    if (!el) return;
+    setStoriesScroll({
+      left: el.scrollLeft > 4,
+      right: el.scrollLeft < el.scrollWidth - el.clientWidth - 4,
+    });
+  };
+
+  useEffect(() => {
+    updateStoriesScroll();
+    window.addEventListener("resize", updateStoriesScroll);
+    return () => window.removeEventListener("resize", updateStoriesScroll);
+  }, []);
+
+  const scrollStories = (direction: 1 | -1) => {
+    storiesRef.current?.scrollBy({ left: direction * 320, behavior: "smooth" });
+  };
 
   useEffect(() => {
     if (!toast) return;
@@ -304,7 +325,26 @@ export default function Feed({ repos }: { repos: RepoCardData[] }) {
           </div>
         </section>
 
-        <div className="stories" role="tablist" aria-label="Filter by category">
+        <div
+          className={`stories-wrap${storiesScroll.left ? " can-scroll-left" : ""}${
+            storiesScroll.right ? " can-scroll-right" : ""
+          }`}
+        >
+          <button
+            className="stories-arrow stories-arrow-left"
+            onClick={() => scrollStories(-1)}
+            aria-label="Scroll categories left"
+            tabIndex={storiesScroll.left ? 0 : -1}
+          >
+            ‹
+          </button>
+          <div
+            className="stories"
+            role="tablist"
+            aria-label="Filter by category"
+            ref={storiesRef}
+            onScroll={updateStoriesScroll}
+          >
           {(["All", ...CATEGORIES] as Filter[]).map((item) => (
             <button
               key={item}
@@ -324,6 +364,15 @@ export default function Feed({ repos }: { repos: RepoCardData[] }) {
               <span className="story-label">{item}</span>
             </button>
           ))}
+          </div>
+          <button
+            className="stories-arrow stories-arrow-right"
+            onClick={() => scrollStories(1)}
+            aria-label="Scroll categories right"
+            tabIndex={storiesScroll.right ? 0 : -1}
+          >
+            ›
+          </button>
         </div>
 
         <section className="feed" aria-label="Repository feed">
