@@ -1092,15 +1092,37 @@ button {
   }
 
   .hero {
-    padding: 30px 0 4px;
+    margin-top: 18px;
+    padding: 22px 20px;
+    border: 1px solid rgba(124, 140, 255, 0.3);
+    border-radius: 24px;
+    background:
+      linear-gradient(140deg, rgba(110, 140, 255, 0.18), rgba(167, 139, 250, 0.09) 60%, rgba(255, 255, 255, 0.02)),
+      var(--surface-solid);
+    box-shadow: var(--shadow);
   }
 
   .hero h1 {
-    font-size: 31px;
+    font-size: 28px;
   }
 
   .hero p {
-    font-size: 15px;
+    font-size: 14.5px;
+  }
+
+  .feed-head {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .story-active .story-ring {
+    background: var(--gradient);
+    border-color: transparent;
+  }
+
+  .story-active .story-initial {
+    background: #0b0d14;
+    color: #fff;
   }
 
   .stories-wrap {
@@ -1138,12 +1160,21 @@ button {
 
   .featured-side {
     flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
     padding: 16px;
     gap: 14px;
   }
 
   .featured-initial {
-    font-size: 40px;
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    font-size: 27px;
+  }
+
+  .featured-stats {
+    margin: 0 0 0 auto;
   }
 
   .grid {
@@ -1161,11 +1192,13 @@ button {
     bottom: 0;
     z-index: 40;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    background: #0a0b10;
-    box-shadow: 0 -12px 24px rgba(0, 0, 0, 0.45);
+    grid-template-columns: repeat(5, 1fr);
+    background: rgba(9, 10, 16, 0.88);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    box-shadow: 0 -12px 28px rgba(0, 0, 0, 0.5);
     border-top: 1px solid var(--border);
-    padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
   }
 
   .tab {
@@ -1183,6 +1216,28 @@ button {
 
   .tab-active {
     color: var(--accent);
+  }
+
+  .tab-submit {
+    color: var(--text);
+  }
+
+  .tab-submit-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    margin-top: -22px;
+    border-radius: 50%;
+    background: var(--gradient);
+    color: #fff;
+    border: 3px solid #0a0b11;
+    box-shadow: 0 12px 26px rgba(124, 140, 255, 0.45);
+  }
+
+  .tab-submit:active .tab-submit-mark {
+    transform: scale(0.94);
   }
 
   .toast {

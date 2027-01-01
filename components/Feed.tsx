@@ -632,7 +632,23 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
       </aside>
 
       <nav className="tabbar" aria-label="Main">
-        {navItems.map((item) => (
+        {navItems.slice(0, 2).map((item) => (
+          <button
+            key={item.label}
+            className={item.active ? "tab tab-active" : "tab"}
+            onClick={item.action}
+          >
+            <Icon path={item.icon} />
+            <span>{item.label}</span>
+          </button>
+        ))}
+        <button className="tab tab-submit" onClick={openSubmit} aria-label="Submit a repo">
+          <span className="tab-submit-mark">
+            <Icon path={ICONS.plus} />
+          </span>
+          <span>Submit</span>
+        </button>
+        {navItems.slice(2).map((item) => (
           <button
             key={item.label}
             className={item.active ? "tab tab-active" : "tab"}
