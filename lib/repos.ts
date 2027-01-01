@@ -45,12 +45,45 @@ const CATEGORY_SIGNALS: Array<{ category: Category; words: string[] }> = [
   { category: "Data", words: ["dataset", "data pipeline", "visualization", "etl"] },
 ];
 
-export function categorise(signals: string[]): Category {
-  const haystack = ` ${signals.join(" ").toLowerCase()} `;
+export interface CategorySignals {
+  name: string;
+  description: string;
+  language: string | null;
+  topics: string[];
+}
+
+function normalise(text: string): string {
+  return ` ${text.toLowerCase().replace(/[-_/]+/g, " ")} `;
+}
+
+/**
+ * Score every category instead of taking the first keyword that matches.
+ * The repo name and its topics say the most about a project, the
+ * description says less, so they carry different weights. This stops a
+ * passing mention in a long description from filing a repo wrongly.
+ */
+export function categorise(signals: CategorySignals): Category {
+  const fields: Array<{ text: string; weight: number }> = [
+    { text: normalise(signals.name), weight: 3 },
+    { text: normalise(signals.topics.join(" ")), weight: 3 },
+    { text: normalise(signals.description), weight: 1 },
+    { text: normalise(signals.language ?? ""), weight: 1 },
+  ];
+  let best: Category = "Other";
+  let bestScore = 0;
   for (const { category, words } of CATEGORY_SIGNALS) {
-    if (words.some((word) => haystack.includes(word))) return category;
+    let score = 0;
+    for (const field of fields) {
+      for (const word of words) {
+        if (field.text.includes(normalise(word))) score += field.weight;
+      }
+    }
+    if (score > bestScore) {
+      best = category;
+      bestScore = score;
+    }
   }
-  return "Other";
+  return best;
 }
 
 interface GitHubRepo {
@@ -99,7 +132,12 @@ export async function fetchRepo(fullName: string): Promise<RepoCardData | null> 
       topics,
       url: repo.html_url,
       homepage: repo.homepage || null,
-      category: categorise([repo.name, repo.description ?? "", repo.language ?? "", ...topics]),
+      category: categorise({
+        name: repo.name,
+        description: repo.description ?? "",
+        language: repo.language,
+        topics,
+      }),
       updatedAt: repo.updated_at,
     };
   } catch {
