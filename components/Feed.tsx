@@ -219,17 +219,22 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSubmitOpen(false);
       const target = event.target as HTMLElement | null;
       const typing = target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
-      if (event.key === "/" && !typing) {
+      if (event.key === "Escape") {
+        if (submitOpen) setSubmitOpen(false);
+        else if (query) setQuery("");
+        return;
+      }
+      if ((event.key === "/" && !typing) || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k")) {
         event.preventDefault();
         searchRef.current?.focus();
+        searchRef.current?.select();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [submitOpen, query]);
 
   useEffect(() => {
     if (!toast) return;
