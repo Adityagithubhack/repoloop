@@ -101,31 +101,41 @@ function Meta({ repo, onShare }: { repo: RepoCardData; onShare: (repo: RepoCardD
 function Topics({
   repo,
   max,
+  activeTopic,
   onPick,
 }: {
   repo: RepoCardData;
   max: number;
+  activeTopic: string;
   onPick: (topic: string) => void;
 }) {
   if (repo.topics.length === 0) return null;
   return (
     <div className="topics">
-      {repo.topics.slice(0, max).map((topic) => (
-        <button
-          key={topic}
-          type="button"
-          className="topic topic-btn"
-          onClick={() => onPick(topic)}
-          aria-label={`Search repos tagged ${topic}`}
-        >
-          {topic}
-        </button>
-      ))}
+      {repo.topics.slice(0, max).map((topic) => {
+        const active = activeTopic === topic;
+        return (
+          <button
+            key={topic}
+            type="button"
+            className={active ? "topic topic-btn topic-active" : "topic topic-btn"}
+            onClick={() => onPick(topic)}
+            aria-pressed={active}
+            aria-label={
+              active
+                ? `Clear the ${topic} topic search`
+                : `Search repos tagged ${topic}`
+            }
+          >
+            {topic}
+          </button>
+        );
+      })}
     </div>
   );
 }
 
-function RepoCard({ repo, index, onPickTopic, onShare }: { repo: RepoCardData; index: number; onPickTopic: (topic: string) => void; onShare: (repo: RepoCardData) => void }) {
+function RepoCard({ repo, index, activeTopic, onPickTopic, onShare }: { repo: RepoCardData; index: number; activeTopic: string; onPickTopic: (topic: string) => void; onShare: (repo: RepoCardData) => void }) {
   return (
     <article className="card" style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}>
       <div className="card-top">
@@ -140,13 +150,13 @@ function RepoCard({ repo, index, onPickTopic, onShare }: { repo: RepoCardData; i
         </div>
       </div>
       <p className="description">{repo.description}</p>
-      <Topics repo={repo} max={4} onPick={onPickTopic} />
+      <Topics repo={repo} max={4} activeTopic={activeTopic} onPick={onPickTopic} />
       <Meta repo={repo} onShare={onShare} />
     </article>
   );
 }
 
-function FeaturedCard({ repo, onPickTopic, onShare }: { repo: RepoCardData; onPickTopic: (topic: string) => void; onShare: (repo: RepoCardData) => void }) {
+function FeaturedCard({ repo, activeTopic, onPickTopic, onShare }: { repo: RepoCardData; activeTopic: string; onPickTopic: (topic: string) => void; onShare: (repo: RepoCardData) => void }) {
   return (
     <article className="featured">
       <div className="featured-main">
@@ -163,7 +173,7 @@ function FeaturedCard({ repo, onPickTopic, onShare }: { repo: RepoCardData; onPi
           </div>
         </div>
         <p className="featured-description">{repo.description}</p>
-        <Topics repo={repo} max={6} onPick={onPickTopic} />
+        <Topics repo={repo} max={6} activeTopic={activeTopic} onPick={onPickTopic} />
         <Meta repo={repo} onShare={onShare} />
       </div>
       <div className="featured-side" aria-hidden="true">
@@ -309,6 +319,9 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
   const selectCategory = (item: Filter) => {
     setFilter(item);
     setQuery("");
+  };
+  const pickTopic = (topic: string) => {
+    setQuery((current) => (current === topic ? "" : topic));
   };
   const goExplore = () => {
     setFilter("All");
@@ -549,11 +562,11 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
             </div>
           ) : (
             <>
-              {featured && <FeaturedCard repo={featured} onPickTopic={setQuery} onShare={shareRepo} />}
+              {featured && <FeaturedCard repo={featured} activeTopic={query} onPickTopic={pickTopic} onShare={shareRepo} />}
               {rest.length > 0 && (
                 <div className="grid">
                   {rest.map((repo, index) => (
-                    <RepoCard key={repo.fullName} repo={repo} index={index} onPickTopic={setQuery} onShare={shareRepo} />
+                    <RepoCard key={repo.fullName} repo={repo} index={index} activeTopic={query} onPickTopic={pickTopic} onShare={shareRepo} />
                   ))}
                 </div>
               )}
