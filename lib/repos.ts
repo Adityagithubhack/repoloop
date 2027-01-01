@@ -125,12 +125,22 @@ interface GitHubRepo {
 }
 
 export function parseGitHubRepo(input: string): string | null {
-  const value = input.trim().replace(/\.git$/i, "").replace(/\/$/, "");
+  // Accept the links people actually copy: the repo page, a file or branch
+  // page inside it, the SSH clone address, and plain owner/repo.
+  const value = input
+    .trim()
+    .replace(/^git@github\.com:/i, "github.com/")
+    .replace(/[?#].*$/, "")
+    .replace(/\.git$/i, "")
+    .replace(/\/$/, "");
   const match =
-    value.match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([\w.-]+)\/([\w.-]+)$/i) ??
-    value.match(/^([\w.-]+)\/([\w.-]+)$/);
+    value.match(
+      /^(?:https?:\/\/)?(?:www\.)?github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:\/.*)?$/i,
+    ) ?? value.match(/^([\w.-]+)\/([\w.-]+)$/);
   if (!match) return null;
-  return `${match[1]}/${match[2]}`;
+  const [, owner, repo] = match;
+  if (owner === "." || owner === ".." || repo === "." || repo === "..") return null;
+  return `${owner}/${repo}`;
 }
 
 export async function fetchRepo(fullName: string): Promise<RepoCardData | null> {
