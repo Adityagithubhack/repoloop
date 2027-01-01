@@ -202,16 +202,25 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
   const searching = query.trim().length > 0;
 
   const visible = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const list = repos.filter((repo) => {
       // Search always looks across every category; the category
       // filter only applies while browsing without a search term.
-      if (!q && filter !== "All" && repo.category !== filter) return false;
-      if (!q) return true;
-      return [repo.fullName, repo.description, repo.language ?? "", repo.category, ...repo.topics]
+      if (words.length === 0 && filter !== "All" && repo.category !== filter) return false;
+      if (words.length === 0) return true;
+      const haystack = [
+        repo.fullName,
+        repo.owner,
+        repo.description,
+        repo.language ?? "",
+        repo.category,
+        ...repo.topics,
+      ]
         .join(" ")
-        .toLowerCase()
-        .includes(q);
+        .toLowerCase();
+      // Every word must match somewhere, so "python bot" narrows the
+      // feed instead of finding nothing.
+      return words.every((word) => haystack.includes(word));
     });
     const sorted = [...list];
     if (sort === "trending") sorted.sort((a, b) => b.stars - a.stars || b.forks - a.forks);
