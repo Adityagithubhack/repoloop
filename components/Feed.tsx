@@ -144,7 +144,7 @@ function RepoCard({ repo, index, activeTopic, onPickTopic, onShare }: { repo: Re
           <a href={repo.url} target="_blank" rel="noreferrer">
             {repo.owner} / <strong>{repo.name}</strong>
           </a>
-          <span className="category" style={{ color: CATEGORY_COLOURS[repo.category] }}>
+          <span className="category" style={{ color: CATEGORY_COLOURS[repo.category], background: `${CATEGORY_COLOURS[repo.category]}1f`, borderColor: `${CATEGORY_COLOURS[repo.category]}45` }}>
             {repo.category}
           </span>
         </div>
@@ -167,7 +167,7 @@ function FeaturedCard({ repo, activeTopic, onPickTopic, onShare }: { repo: RepoC
             <a href={repo.url} target="_blank" rel="noreferrer" className="featured-name">
               {repo.owner} / <strong>{repo.name}</strong>
             </a>
-            <span className="category" style={{ color: CATEGORY_COLOURS[repo.category] }}>
+            <span className="category" style={{ color: CATEGORY_COLOURS[repo.category], background: `${CATEGORY_COLOURS[repo.category]}1f`, borderColor: `${CATEGORY_COLOURS[repo.category]}45` }}>
               {repo.category}
             </span>
           </div>
@@ -176,9 +176,13 @@ function FeaturedCard({ repo, activeTopic, onPickTopic, onShare }: { repo: RepoC
         <Topics repo={repo} max={6} activeTopic={activeTopic} onPick={onPickTopic} />
         <Meta repo={repo} onShare={onShare} />
       </div>
-      <div className="featured-side" aria-hidden="true">
-        <span className="featured-initial">{repo.name.charAt(0).toUpperCase()}</span>
+      <div className="featured-side">
+        <span className="featured-initial" aria-hidden="true">{repo.name.charAt(0).toUpperCase()}</span>
         <span className="featured-lang">{repo.language ?? "Code"}</span>
+        <div className="featured-stats">
+          <span><strong>★ {repo.stars}</strong><em>stars</em></span>
+          <span><strong>⑂ {repo.forks}</strong><em>forks</em></span>
+        </div>
       </div>
     </article>
   );
