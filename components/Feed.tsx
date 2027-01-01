@@ -437,21 +437,22 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
         </header>
 
         <section className="hero">
+          <span className="hero-eyebrow">Repo discovery · Review exchange</span>
           <h1>Your repo deserves a real review.</h1>
           <p>
-            Drop in your repository. RepoLoop files it under the right category on its
-            own and puts it in front of developers in your field. Review their work,
-            and yours gets reviewed in return.
+            Drop in your repository. RepoLoop files it under the right category and
+            puts it in front of developers in your field. Review their work, and
+            yours gets reviewed in return.
           </p>
           <div className="hero-stats">
-            <span>
+            <span className="stat-chip">
               <strong>{repos.length}</strong> repos in the feed
             </span>
-            <span>
+            <span className="stat-chip">
               <strong>{CATEGORIES.filter((c) => (counts.get(c) ?? 0) > 0).length}</strong>{" "}
               categories live
             </span>
-            <span>Honest reviews, voluntary likes</span>
+            <span className="stat-chip">Honest reviews, voluntary likes</span>
           </div>
         </section>
 
