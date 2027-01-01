@@ -61,7 +61,7 @@ const CATEGORY_SIGNALS: Array<{ category: Category; words: string[] }> = [
   },
   {
     category: "Tools / CLI",
-    words: ["cli", "command line", "utility", "monitoring", "observability", "uptime", "file-manager", "devops", "developer tool", "terminal"],
+    words: ["cli", "command line", "utility", "monitoring", "observability", "uptime", "file-manager", "devops", "developer tool", "terminal", "code review", "repo review", "repository discovery", "review exchange"],
   },
   {
     category: "Website",
