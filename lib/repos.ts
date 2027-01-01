@@ -23,6 +23,7 @@ export interface RepoCardData {
   homepage: string | null;
   category: Category;
   updatedAt: string;
+  submittedAt?: string;
 }
 
 const SEED_REPOS = [

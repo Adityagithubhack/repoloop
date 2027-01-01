@@ -17,7 +17,7 @@ const CATEGORIES: Category[] = [
 ];
 
 type Filter = "All" | Category;
-type Sort = "trending" | "recent" | "name";
+type Sort = "trending" | "newest" | "recent" | "forks" | "name";
 
 const CATEGORY_COLOURS: Record<Filter, string> = {
   All: "#6e8cff",
@@ -224,7 +224,10 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
     });
     const sorted = [...list];
     if (sort === "trending") sorted.sort((a, b) => b.stars - a.stars || b.forks - a.forks);
+    if (sort === "newest")
+      sorted.sort((a, b) => (b.submittedAt ?? b.updatedAt).localeCompare(a.submittedAt ?? a.updatedAt));
     if (sort === "recent") sorted.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    if (sort === "forks") sorted.sort((a, b) => b.forks - a.forks || b.stars - a.stars);
     if (sort === "name") sorted.sort((a, b) => a.name.localeCompare(b.name));
     return sorted;
   }, [repos, filter, query, sort]);
@@ -440,7 +443,9 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
                 aria-label="Sort repositories"
               >
                 <option value="trending">Trending</option>
+                <option value="newest">Newest here</option>
                 <option value="recent">Recently updated</option>
+                <option value="forks">Most forks</option>
                 <option value="name">Name A to Z</option>
               </select>
             </label>
