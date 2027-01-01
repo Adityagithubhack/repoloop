@@ -478,12 +478,25 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
                     ? "For you"
                     : filter}
               </h2>
-              {searching && (
-                <p className="feed-note">
-                  Searching all categories · {visible.length}{" "}
-                  {visible.length === 1 ? "repo" : "repos"} found
-                </p>
-              )}
+              <p className="feed-note">
+                {searching
+                  ? `Searching all categories · ${visible.length} ${
+                      visible.length === 1 ? "repo" : "repos"
+                    } found`
+                  : `${visible.length} ${visible.length === 1 ? "repo" : "repos"}`}
+                {(searching || filter !== "All") && (
+                  <>
+                    {" · "}
+                    <button
+                      type="button"
+                      className="feed-clear"
+                      onClick={() => selectCategory("All")}
+                    >
+                      Clear filters
+                    </button>
+                  </>
+                )}
+              </p>
             </div>
             <label className="sort">
               <span>Sort</span>
