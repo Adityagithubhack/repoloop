@@ -69,7 +69,7 @@ function timeAgo(iso: string): string {
   return months === 1 ? "updated a month ago" : `updated ${months} months ago`;
 }
 
-function Meta({ repo }: { repo: RepoCardData }) {
+function Meta({ repo, onShare }: { repo: RepoCardData; onShare: (repo: RepoCardData) => void }) {
   const colour = repo.language ? LANGUAGE_COLOURS[repo.language] ?? "#8b949e" : "#8b949e";
   return (
     <div className="card-meta">
@@ -86,6 +86,14 @@ function Meta({ repo }: { repo: RepoCardData }) {
           Live site ↗
         </a>
       )}
+      <button
+        type="button"
+        className="share-btn"
+        onClick={() => onShare(repo)}
+        aria-label={`Share ${repo.fullName}`}
+      >
+        Share
+      </button>
     </div>
   );
 }
@@ -117,7 +125,7 @@ function Topics({
   );
 }
 
-function RepoCard({ repo, index, onPickTopic }: { repo: RepoCardData; index: number; onPickTopic: (topic: string) => void }) {
+function RepoCard({ repo, index, onPickTopic, onShare }: { repo: RepoCardData; index: number; onPickTopic: (topic: string) => void; onShare: (repo: RepoCardData) => void }) {
   return (
     <article className="card" style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}>
       <div className="card-top">
@@ -133,12 +141,12 @@ function RepoCard({ repo, index, onPickTopic }: { repo: RepoCardData; index: num
       </div>
       <p className="description">{repo.description}</p>
       <Topics repo={repo} max={4} onPick={onPickTopic} />
-      <Meta repo={repo} />
+      <Meta repo={repo} onShare={onShare} />
     </article>
   );
 }
 
-function FeaturedCard({ repo, onPickTopic }: { repo: RepoCardData; onPickTopic: (topic: string) => void }) {
+function FeaturedCard({ repo, onPickTopic, onShare }: { repo: RepoCardData; onPickTopic: (topic: string) => void; onShare: (repo: RepoCardData) => void }) {
   return (
     <article className="featured">
       <div className="featured-main">
@@ -156,7 +164,7 @@ function FeaturedCard({ repo, onPickTopic }: { repo: RepoCardData; onPickTopic: 
         </div>
         <p className="featured-description">{repo.description}</p>
         <Topics repo={repo} max={6} onPick={onPickTopic} />
-        <Meta repo={repo} />
+        <Meta repo={repo} onShare={onShare} />
       </div>
       <div className="featured-side" aria-hidden="true">
         <span className="featured-initial">{repo.name.charAt(0).toUpperCase()}</span>
@@ -279,6 +287,20 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
     setQuery("");
     window.scrollTo({ top: 0, behavior: "smooth" });
     searchRef.current?.focus();
+  };
+
+  const shareRepo = async (repo: RepoCardData) => {
+    const text = `${repo.fullName} on RepoLoop — ${repo.description}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: repo.fullName, text, url: repo.url });
+        return;
+      }
+      await navigator.clipboard.writeText(repo.url);
+      setToast("Repo link copied.");
+    } catch {
+      // The share sheet was closed; nothing to report.
+    }
   };
 
   const navItems = [
@@ -486,11 +508,11 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
             </div>
           ) : (
             <>
-              {featured && <FeaturedCard repo={featured} onPickTopic={setQuery} />}
+              {featured && <FeaturedCard repo={featured} onPickTopic={setQuery} onShare={shareRepo} />}
               {rest.length > 0 && (
                 <div className="grid">
                   {rest.map((repo, index) => (
-                    <RepoCard key={repo.fullName} repo={repo} index={index} onPickTopic={setQuery} />
+                    <RepoCard key={repo.fullName} repo={repo} index={index} onPickTopic={setQuery} onShare={shareRepo} />
                   ))}
                 </div>
               )}

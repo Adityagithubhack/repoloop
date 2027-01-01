@@ -1073,3 +1073,6 @@ button {
 .submit-confirm:disabled{opacity:.65}
 .topic-btn{font:inherit;cursor:pointer;transition:border-color .15s ease,color .15s ease}
 .topic-btn:hover{color:var(--text);border-color:var(--accent)}
+.share-btn{margin-left:auto;color:var(--muted);font:inherit;font-size:13px;font-weight:650;padding:4px 10px;border:1px solid var(--border);border-radius:999px;background:transparent;cursor:pointer}
+.share-btn:hover{color:var(--text);border-color:var(--accent)}
+.live-link + .share-btn{margin-left:0}
