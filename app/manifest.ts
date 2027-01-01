@@ -2,8 +2,12 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/",
     name: "RepoLoop",
     short_name: "RepoLoop",
+    lang: "en",
+    scope: "/",
+    categories: ["developer", "productivity", "social"],
     description:
       "Submit your GitHub repository, get it auto-categorised, and exchange honest reviews with other developers.",
     start_url: "/",

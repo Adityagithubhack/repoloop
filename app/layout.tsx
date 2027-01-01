@@ -4,6 +4,13 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://repoloop.vercel.app"),
+  applicationName: "RepoLoop",
+  alternates: { canonical: "/" },
+  appleWebApp: {
+    capable: true,
+    title: "RepoLoop",
+    statusBarStyle: "black-translucent",
+  },
   title: "RepoLoop — Get real reviews on your GitHub repos",
   description:
     "Submit your GitHub repository, get it auto-categorised, and exchange honest reviews with other developers.",
