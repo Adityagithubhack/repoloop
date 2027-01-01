@@ -1,11 +1,30 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://repoloop.vercel.app"),
   title: "RepoLoop — Get real reviews on your GitHub repos",
   description:
     "Submit your GitHub repository, get it auto-categorised, and exchange honest reviews with other developers.",
+  openGraph: {
+    title: "RepoLoop — Get real reviews on your GitHub repos",
+    description:
+      "Submit your GitHub repository, get it auto-categorised, and exchange honest reviews with other developers.",
+    url: "https://repoloop.vercel.app",
+    siteName: "RepoLoop",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "RepoLoop — Get real reviews on your GitHub repos",
+    description:
+      "Submit your GitHub repository, get it auto-categorised, and exchange honest reviews with other developers.",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0b0f1a",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
