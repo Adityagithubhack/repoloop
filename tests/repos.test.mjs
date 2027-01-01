@@ -50,6 +50,18 @@ test("an AI project beats a passing website mention", () => {
   );
 });
 
+test("a repo review exchange is filed as a developer tool", () => {
+  assert.equal(
+    categorise({
+      name: "repoloop",
+      description: "Discover projects by category and exchange honest code reviews",
+      language: "TypeScript",
+      topics: ["code-review", "repository-discovery"],
+    }),
+    "Tools / CLI",
+  );
+});
+
 test("unknown projects land in Other", () => {
   assert.equal(
     categorise({ name: "notes", description: "Some experiments", language: null, topics: [] }),
@@ -71,4 +83,5 @@ test("links copied from inside a repo still parse", () => {
   );
   assert.equal(parseGitHubRepo("git@github.com:owner/repo.git"), "owner/repo");
   assert.equal(parseGitHubRepo("https://github.com/owner/repo?tab=readme"), "owner/repo");
+  assert.equal(parseGitHubRepo("www.github.com/owner/repo/issues/12"), "owner/repo");
 });
