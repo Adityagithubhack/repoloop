@@ -34,15 +34,38 @@ const SEED_REPOS = [
 ];
 
 const CATEGORY_SIGNALS: Array<{ category: Category; words: string[] }> = [
-  { category: "Cyber Security", words: ["security", "cyber", "pentest", "vulnerability", "exploit", "ctf"] },
-  { category: "Bot / Automation", words: ["telegram", "discord bot", "-bot", "telegrambot", "chatbot"] },
-  { category: "Website", words: ["portfolio"] },
-  { category: "AI / ML", words: [" ai ", "ai-", "machine-learning", "llm", "gpt", "neural", "genie", "mcp"] },
-  { category: "Mobile App", words: ["android", "ios", "flutter", "react-native", "mobile app"] },
-  { category: "Tools / CLI", words: ["cli", "utility", "monitoring", "observability", "uptime", "file-manager", "devops"] },
-  { category: "Website", words: ["portfolio", "website", "landing page", "frontend"] },
-  { category: "Game", words: ["game", "unity", "godot", "pygame"] },
-  { category: "Data", words: ["dataset", "data pipeline", "visualization", "etl"] },
+  {
+    category: "Cyber Security",
+    words: ["security", "cyber", "pentest", "penetration testing", "vulnerability", "exploit", "ctf", "malware", "phishing", "encryption", "firewall", "osint"],
+  },
+  {
+    category: "Bot / Automation",
+    words: ["telegram", "discord bot", "-bot", "telegrambot", "chatbot", "workflow automation", "task automation", "scraper", "web scraping", "cron"],
+  },
+  {
+    category: "AI / ML",
+    words: [" ai ", "ai-", "machine-learning", "machine learning", "deep learning", "llm", "gpt", "neural", "genie", "mcp", "computer vision", "nlp", "chatgpt", "openai", "tensorflow", "pytorch", "rag"],
+  },
+  {
+    category: "Mobile App",
+    words: ["android", "ios", "flutter", "react-native", "mobile app", "kotlin", "swiftui", "dart"],
+  },
+  {
+    category: "Game",
+    words: ["game", "unity", "godot", "pygame", "gamedev", "2d game", "3d game", "multiplayer"],
+  },
+  {
+    category: "Data",
+    words: ["dataset", "data pipeline", "visualization", "visualisation", "etl", "analytics", "data analysis", "pandas", "dashboard data"],
+  },
+  {
+    category: "Tools / CLI",
+    words: ["cli", "command line", "utility", "monitoring", "observability", "uptime", "file-manager", "devops", "developer tool", "terminal"],
+  },
+  {
+    category: "Website",
+    words: ["portfolio", "website", "landing page", "frontend", "web app", "nextjs", "react", "ecommerce", "e-commerce", "blog"],
+  },
 ];
 
 export interface CategorySignals {
