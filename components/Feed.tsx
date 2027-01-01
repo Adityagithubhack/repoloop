@@ -328,6 +328,11 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
   const pickTopic = (topic: string) => {
     setQuery((current) => (current === topic ? "" : topic));
   };
+  const clearFilters = () => {
+    setFilter("All");
+    setQuery("");
+    setSort("trending");
+  };
   const goExplore = () => {
     setFilter("All");
     setQuery("");
@@ -515,14 +520,16 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
                   ? `Searching all categories · ${visible.length} ${
                       visible.length === 1 ? "repo" : "repos"
                     } found`
-                  : `${visible.length} ${visible.length === 1 ? "repo" : "repos"}`}
-                {(searching || filter !== "All") && (
+                  : filter === "All"
+                    ? `${visible.length} ${visible.length === 1 ? "repo" : "repos"}`
+                    : `${visible.length} of ${repos.length} repos`}
+                {(searching || filter !== "All" || sort !== "trending") && (
                   <>
                     {" · "}
                     <button
                       type="button"
                       className="feed-clear"
-                      onClick={() => selectCategory("All")}
+                      onClick={clearFilters}
                     >
                       Clear filters
                     </button>
@@ -559,7 +566,7 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
                 </button>
               ) : (
                 filter !== "All" && (
-                  <button className="empty-clear" onClick={() => selectCategory("All")}>
+                  <button className="empty-clear" onClick={clearFilters}>
                     Show everything
                   </button>
                 )
