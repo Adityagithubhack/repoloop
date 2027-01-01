@@ -264,12 +264,21 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
       return words.every((word) => haystack.includes(word));
     });
     const sorted = [...list];
-    if (sort === "trending") sorted.sort((a, b) => b.stars - a.stars || b.forks - a.forks);
+    const byName = (a: RepoCardData, b: RepoCardData) =>
+      a.fullName.localeCompare(b.fullName);
+    if (sort === "trending")
+      sorted.sort((a, b) => b.stars - a.stars || b.forks - a.forks || byName(a, b));
     if (sort === "newest")
-      sorted.sort((a, b) => (b.submittedAt ?? b.updatedAt).localeCompare(a.submittedAt ?? a.updatedAt));
-    if (sort === "recent") sorted.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-    if (sort === "forks") sorted.sort((a, b) => b.forks - a.forks || b.stars - a.stars);
-    if (sort === "name") sorted.sort((a, b) => a.name.localeCompare(b.name));
+      sorted.sort(
+        (a, b) =>
+          (b.submittedAt ?? b.updatedAt).localeCompare(a.submittedAt ?? a.updatedAt) ||
+          byName(a, b),
+      );
+    if (sort === "recent")
+      sorted.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || byName(a, b));
+    if (sort === "forks")
+      sorted.sort((a, b) => b.forks - a.forks || b.stars - a.stars || byName(a, b));
+    if (sort === "name") sorted.sort(byName);
     return sorted;
   }, [repos, filter, query, sort]);
 
