@@ -1058,3 +1058,16 @@ button {
     bottom: 104px;
   }
 }
+
+/* ---------- submit repo modal ---------- */
+.modal-backdrop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.68);backdrop-filter:blur(6px)}
+.submit-modal{position:relative;width:min(480px,100%);padding:28px;border:1px solid var(--border);border-radius:22px;background:var(--surface);box-shadow:0 24px 70px rgba(0,0,0,.55);animation:rise .25s ease both}
+.submit-modal h2{margin:0 36px 10px 0;font-size:26px;letter-spacing:-.02em}
+.submit-modal p{margin:0 0 20px;color:var(--muted);line-height:1.55;font-size:14.5px}
+.modal-close{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;background:var(--surface-2);color:var(--text);font-size:22px;line-height:1}
+.submit-label{display:block;margin-bottom:8px;font-size:13px;font-weight:700}
+.submit-input{width:100%;box-sizing:border-box;height:50px;padding:0 15px;border:1px solid var(--border);border-radius:14px;background:var(--bg);color:var(--text);font-size:15px;outline:none}
+.submit-input:focus{border-color:var(--accent)}
+.submit-error{margin:12px 0 0!important;color:#f87171!important;font-size:13.5px!important}
+.submit-confirm{width:100%;margin-top:18px;padding:14px;border-radius:14px;background:var(--accent);color:#fff;font-size:15px;font-weight:750}
+.submit-confirm:disabled{opacity:.65}

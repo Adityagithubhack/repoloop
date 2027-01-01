@@ -152,7 +152,12 @@ function FeaturedCard({ repo }: { repo: RepoCardData }) {
   );
 }
 
-export default function Feed({ repos }: { repos: RepoCardData[] }) {
+export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] }) {
+  const [repos, setRepos] = useState(initialRepos);
+  const [submitOpen, setSubmitOpen] = useState(false);
+  const [repoUrl, setRepoUrl] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("All");
   const [sort, setSort] = useState<Sort>("trending");
   const [query, setQuery] = useState("");
@@ -222,6 +227,23 @@ export default function Feed({ repos }: { repos: RepoCardData[] }) {
 
   const [featured, ...rest] = visible;
   const soon = (what: string) => setToast(`${what} is opening soon.`);
+  const openSubmit = () => { setSubmitError(null); setSubmitOpen(true); };
+  const submitRepo = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (submitting) return;
+    setSubmitting(true); setSubmitError(null);
+    try {
+      const res = await fetch("/api/repos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: repoUrl }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error ?? "Saving failed just now. Please try again.");
+      if (!data.alreadyThere) setRepos((current) => [data.repo, ...current]);
+      setFilter("All"); setQuery(""); setRepoUrl(""); setSubmitOpen(false);
+      setToast(data.alreadyThere ? "That repo is already in the feed." : "Repo added to the feed.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : "Saving failed just now. Please try again.");
+    } finally { setSubmitting(false); }
+  };
   const selectCategory = (item: Filter) => {
     setFilter(item);
     setQuery("");
@@ -279,11 +301,11 @@ export default function Feed({ repos }: { repos: RepoCardData[] }) {
           ))}
         </div>
 
-        <button className="submit-btn" onClick={() => soon("Repo submissions")}>
+        <button className="submit-btn" onClick={openSubmit}>
           <Icon path={ICONS.plus} />
           <span>Submit a repo</span>
         </button>
-        <p className="side-note">Submissions opening soon.</p>
+        <p className="side-note">Public GitHub repos only.</p>
       </aside>
 
       <main className="main">
@@ -309,7 +331,7 @@ export default function Feed({ repos }: { repos: RepoCardData[] }) {
               </button>
             )}
           </label>
-          <button className="topbar-submit" onClick={() => soon("Repo submissions")}>
+          <button className="topbar-submit" onClick={openSubmit}>
             <Icon path={ICONS.plus} />
             <span>Submit</span>
           </button>
@@ -499,6 +521,20 @@ export default function Feed({ repos }: { repos: RepoCardData[] }) {
           </button>
         ))}
       </nav>
+
+      {submitOpen && (
+        <div className="modal-backdrop" onClick={() => !submitting && setSubmitOpen(false)}>
+          <form className="submit-modal" onSubmit={submitRepo} onClick={(e) => e.stopPropagation()} aria-label="Submit a repository">
+            <button type="button" className="modal-close" onClick={() => setSubmitOpen(false)} aria-label="Close">×</button>
+            <h2>Submit a repo</h2>
+            <p>Paste a public GitHub repository link. RepoLoop fetches its details, files it under a category, and adds it to the feed.</p>
+            <label className="submit-label" htmlFor="repo-url">GitHub repository link</label>
+            <input id="repo-url" className="submit-input" value={repoUrl} onChange={(e) => setRepoUrl(e.target.value)} placeholder="github.com/owner/repo" autoFocus required />
+            {submitError && <p className="submit-error" role="alert">{submitError}</p>}
+            <button className="submit-confirm" type="submit" disabled={submitting}>{submitting ? "Adding your repo…" : "Add to the feed"}</button>
+          </form>
+        </div>
+      )}
 
       {toast && (
         <div className="toast" role="status">
