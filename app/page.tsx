@@ -1,7 +1,9 @@
 import Feed from "@/components/Feed";
-import { getSeedRepos } from "@/lib/repos";
+import { getRepos } from "@/lib/store";
+
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const repos = await getSeedRepos();
+  const repos = await getRepos();
   return <Feed repos={repos} />;
 }

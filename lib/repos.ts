@@ -65,16 +65,27 @@ interface GitHubRepo {
   html_url: string;
   homepage: string | null;
   updated_at: string;
+  private: boolean;
 }
 
-async function fetchRepo(fullName: string): Promise<RepoCardData | null> {
+export function parseGitHubRepo(input: string): string | null {
+  const value = input.trim().replace(/\.git$/i, "").replace(/\/$/, "");
+  const match =
+    value.match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([\w.-]+)\/([\w.-]+)$/i) ??
+    value.match(/^([\w.-]+)\/([\w.-]+)$/);
+  if (!match) return null;
+  return `${match[1]}/${match[2]}`;
+}
+
+export async function fetchRepo(fullName: string): Promise<RepoCardData | null> {
   try {
     const res = await fetch(`https://api.github.com/repos/${fullName}`, {
       headers: { Accept: "application/vnd.github+json" },
-      next: { revalidate: 3600 },
+      cache: "no-store",
     });
     if (!res.ok) return null;
     const repo = (await res.json()) as GitHubRepo;
+    if (repo.private) return null;
     const topics = repo.topics ?? [];
     return {
       fullName: repo.full_name,
