@@ -1071,3 +1071,5 @@ button {
 .submit-error{margin:12px 0 0!important;color:#f87171!important;font-size:13.5px!important}
 .submit-confirm{width:100%;margin-top:18px;padding:14px;border-radius:14px;background:var(--accent);color:#fff;font-size:15px;font-weight:750}
 .submit-confirm:disabled{opacity:.65}
+.topic-btn{font:inherit;cursor:pointer;transition:border-color .15s ease,color .15s ease}
+.topic-btn:hover{color:var(--text);border-color:var(--accent)}

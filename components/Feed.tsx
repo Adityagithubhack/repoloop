@@ -90,20 +90,34 @@ function Meta({ repo }: { repo: RepoCardData }) {
   );
 }
 
-function Topics({ repo, max }: { repo: RepoCardData; max: number }) {
+function Topics({
+  repo,
+  max,
+  onPick,
+}: {
+  repo: RepoCardData;
+  max: number;
+  onPick: (topic: string) => void;
+}) {
   if (repo.topics.length === 0) return null;
   return (
     <div className="topics">
       {repo.topics.slice(0, max).map((topic) => (
-        <span key={topic} className="topic">
+        <button
+          key={topic}
+          type="button"
+          className="topic topic-btn"
+          onClick={() => onPick(topic)}
+          aria-label={`Search repos tagged ${topic}`}
+        >
           {topic}
-        </span>
+        </button>
       ))}
     </div>
   );
 }
 
-function RepoCard({ repo, index }: { repo: RepoCardData; index: number }) {
+function RepoCard({ repo, index, onPickTopic }: { repo: RepoCardData; index: number; onPickTopic: (topic: string) => void }) {
   return (
     <article className="card" style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}>
       <div className="card-top">
@@ -118,13 +132,13 @@ function RepoCard({ repo, index }: { repo: RepoCardData; index: number }) {
         </div>
       </div>
       <p className="description">{repo.description}</p>
-      <Topics repo={repo} max={4} />
+      <Topics repo={repo} max={4} onPick={onPickTopic} />
       <Meta repo={repo} />
     </article>
   );
 }
 
-function FeaturedCard({ repo }: { repo: RepoCardData }) {
+function FeaturedCard({ repo, onPickTopic }: { repo: RepoCardData; onPickTopic: (topic: string) => void }) {
   return (
     <article className="featured">
       <div className="featured-main">
@@ -141,7 +155,7 @@ function FeaturedCard({ repo }: { repo: RepoCardData }) {
           </div>
         </div>
         <p className="featured-description">{repo.description}</p>
-        <Topics repo={repo} max={6} />
+        <Topics repo={repo} max={6} onPick={onPickTopic} />
         <Meta repo={repo} />
       </div>
       <div className="featured-side" aria-hidden="true">
@@ -472,11 +486,11 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
             </div>
           ) : (
             <>
-              {featured && <FeaturedCard repo={featured} />}
+              {featured && <FeaturedCard repo={featured} onPickTopic={setQuery} />}
               {rest.length > 0 && (
                 <div className="grid">
                   {rest.map((repo, index) => (
-                    <RepoCard key={repo.fullName} repo={repo} index={index} />
+                    <RepoCard key={repo.fullName} repo={repo} index={index} onPickTopic={setQuery} />
                   ))}
                 </div>
               )}
