@@ -600,7 +600,7 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
       <aside className="rail">
         <section className="rail-card">
           <h2>Trending now</h2>
-          {trending.map((repo) => (
+          {trending.map((repo, index) => (
             <a
               key={repo.fullName}
               className="rail-repo"
@@ -608,6 +608,7 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
               target="_blank"
               rel="noreferrer"
             >
+              <span className="rail-rank">{String(index + 1).padStart(2, "0")}</span>
               <Image src={repo.ownerAvatar} alt="" width={30} height={30} className="avatar" />
               <span className="rail-repo-text">
                 <strong>{repo.name}</strong>
@@ -621,11 +622,11 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
 
         <section className="rail-card">
           <h2>How it works</h2>
-          <ul className="how">
-            <li>Add your repository and it gets categorised automatically.</li>
-            <li>Review repos in your field with real, structured feedback.</li>
-            <li>Your repo enters the queue and gets reviewed in return.</li>
-          </ul>
+          <ol className="how">
+            <li><span>1</span>Add your repository and it gets categorised automatically.</li>
+            <li><span>2</span>Review repos in your field with real, structured feedback.</li>
+            <li><span>3</span>Your repo enters the queue and gets reviewed in return.</li>
+          </ol>
           <p className="rail-note">Likes stay voluntary, always.</p>
         </section>
       </aside>
