@@ -11,14 +11,14 @@ star farming — the point is real feedback that makes projects better.
 ## How it works
 
 1. Add a public GitHub repository by pasting its link.
-2. RepoLoop fetches the repository details from GitHub and files it under a category
-   automatically — Website, AI / ML, Cyber Security, Mobile App, Game,
-   Bot / Automation, Data, Tools / CLI, or Other.
+2. RepoLoop fetches the repository details from GitHub, reads the opening of its
+   README, and files it under a category automatically — Website, AI / ML,
+   Cyber Security, Mobile App, Game, Bot / Automation, Data, Tools / CLI, or Other.
 3. Browse the feed, filter by category, search across every category, and sort by
    trending, newest here, recently updated, most forks, or name. Tap a topic on any
    card to find more repos like it, and share a repo straight from its card.
-4. Review repositories in your field. In return, your repository enters the review
-   queue for other developers.
+4. The review exchange itself is being built next: reviewing repositories in your
+   field will put your own repository in front of other developers in return.
 
 ## Tech stack
 
