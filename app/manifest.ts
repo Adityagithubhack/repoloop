@@ -12,8 +12,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Submit your GitHub repository, get it auto-categorised, and exchange honest reviews with other developers.",
     start_url: "/",
     display: "standalone",
-    background_color: "#08090d",
-    theme_color: "#08090d",
+    background_color: "#0d1117",
+    theme_color: "#0d1117",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }
