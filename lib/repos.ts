@@ -61,7 +61,7 @@ const CATEGORY_SIGNALS: Array<{ category: Category; words: string[] }> = [
   },
   {
     category: "Tools / CLI",
-    words: ["cli", "command line", "utility", "monitoring", "observability", "uptime", "file-manager", "devops", "developer tool", "terminal", "code review", "repo review", "repository discovery", "review exchange"],
+    words: ["cli", "command line", "utility", "monitoring", "observability", "uptime", "file-manager", "devops", "developer tool", "terminal", "code review", "code reviews", "repo review", "repository discovery", "review exchange", "reviews on your", "honest feedback"],
   },
   {
     category: "Website",
@@ -74,6 +74,7 @@ export interface CategorySignals {
   description: string;
   language: string | null;
   topics: string[];
+  readme?: string;
 }
 
 function normalise(text: string): string {
@@ -87,10 +88,14 @@ function normalise(text: string): string {
  * passing mention in a long description from filing a repo wrongly.
  */
 export function categorise(signals: CategorySignals): Category {
-  const fields: Array<{ text: string; weight: number }> = [
+  // The README opening helps when a description is vague, but it is long
+  // and mentions many things in passing, so its say is capped: it can
+  // break a tie, never outvote the name and topics.
+  const fields: Array<{ text: string; weight: number; cap?: number }> = [
     { text: normalise(signals.name), weight: 3 },
     { text: normalise(signals.topics.join(" ")), weight: 3 },
     { text: normalise(signals.description), weight: 1 },
+    { text: normalise((signals.readme ?? "").slice(0, 4000)), weight: 1, cap: 2 },
     { text: normalise(signals.language ?? ""), weight: 1 },
   ];
   let best: Category = "Other";
@@ -98,9 +103,11 @@ export function categorise(signals: CategorySignals): Category {
   for (const { category, words } of CATEGORY_SIGNALS) {
     let score = 0;
     for (const field of fields) {
+      let fieldScore = 0;
       for (const word of words) {
-        if (field.text.includes(normalise(word))) score += field.weight;
+        if (field.text.includes(normalise(word))) fieldScore += field.weight;
       }
+      score += field.cap ? Math.min(fieldScore, field.cap) : fieldScore;
     }
     if (score > bestScore) {
       best = category;
@@ -144,6 +151,35 @@ export function parseGitHubRepo(input: string): string | null {
   return `${owner}/${repo}`;
 }
 
+/**
+ * Re-run the categoriser over a repo we already hold, so improvements to
+ * the signals also fix repos that were filed earlier.
+ */
+export function withFreshCategory<T extends RepoCardData>(repo: T): T {
+  return {
+    ...repo,
+    category: categorise({
+      name: repo.name,
+      description: repo.description,
+      language: repo.language,
+      topics: repo.topics,
+    }),
+  };
+}
+
+async function fetchReadme(fullName: string): Promise<string> {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${fullName}/readme`, {
+      headers: { Accept: "application/vnd.github.raw+json" },
+      cache: "no-store",
+    });
+    if (!res.ok) return "";
+    return (await res.text()).slice(0, 4000);
+  } catch {
+    return "";
+  }
+}
+
 export async function fetchRepo(fullName: string): Promise<RepoCardData | null> {
   try {
     const res = await fetch(`https://api.github.com/repos/${fullName}`, {
@@ -154,6 +190,7 @@ export async function fetchRepo(fullName: string): Promise<RepoCardData | null> 
     const repo = (await res.json()) as GitHubRepo;
     if (repo.private) return null;
     const topics = repo.topics ?? [];
+    const readme = await fetchReadme(repo.full_name);
     return {
       fullName: repo.full_name,
       name: repo.name,
@@ -171,6 +208,7 @@ export async function fetchRepo(fullName: string): Promise<RepoCardData | null> 
         description: repo.description ?? "",
         language: repo.language,
         topics,
+        readme,
       }),
       updatedAt: repo.updated_at,
     };

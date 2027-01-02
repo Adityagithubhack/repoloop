@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { categorise, parseGitHubRepo } from "../lib/repos.ts";
+import { categorise, parseGitHubRepo, withFreshCategory } from "../lib/repos.ts";
 
 test("a portfolio with game modes is still a website", () => {
   assert.equal(
@@ -60,6 +60,55 @@ test("a repo review exchange is filed as a developer tool", () => {
     }),
     "Tools / CLI",
   );
+});
+
+test("the README opening files a repo with a vague description", () => {
+  assert.equal(
+    categorise({
+      name: "sentinel",
+      description: "My project",
+      language: "Python",
+      topics: [],
+      readme: "# Sentinel\nA penetration testing and vulnerability scanning toolkit.",
+    }),
+    "Cyber Security",
+  );
+});
+
+test("a long README cannot outvote the name and topics", () => {
+  assert.equal(
+    categorise({
+      name: "portfolio",
+      description: "Personal portfolio",
+      language: "TypeScript",
+      topics: ["portfolio"],
+      readme:
+        "Built with machine learning, deep learning, llm, gpt, neural networks, " +
+        "computer vision, nlp, openai, tensorflow, pytorch and rag ideas in mind.",
+    }),
+    "Website",
+  );
+});
+
+test("a stored repo filed as Other gets its real category back", () => {
+  const repo = withFreshCategory({
+    fullName: "Adityagithubhack/repoloop",
+    name: "repoloop",
+    owner: "Adityagithubhack",
+    ownerAvatar: "",
+    description:
+      "Get real reviews on your GitHub repos. Discover projects by category, " +
+      "save playlists, and exchange honest feedback.",
+    language: "TypeScript",
+    stars: 1,
+    forks: 0,
+    topics: [],
+    url: "https://github.com/Adityagithubhack/repoloop",
+    homepage: "https://repoloop.vercel.app",
+    category: "Other",
+    updatedAt: "2026-12-31T11:10:32Z",
+  });
+  assert.equal(repo.category, "Tools / CLI");
 });
 
 test("unknown projects land in Other", () => {
