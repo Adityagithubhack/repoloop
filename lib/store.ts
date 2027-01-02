@@ -1,5 +1,5 @@
 import { get, put } from "@vercel/blob";
-import { getSeedRepos, type RepoCardData } from "@/lib/repos";
+import { getSeedRepos, withFreshCategory, type RepoCardData } from "@/lib/repos";
 
 export interface StoredRepo extends RepoCardData {
   submittedAt: string;
@@ -36,7 +36,19 @@ export async function getRepos(): Promise<StoredRepo[]> {
   }
   try {
     const stored = await readStored();
-    if (stored && stored.length > 0) return stored;
+    if (stored && stored.length > 0) {
+      // Re-file anything an older, weaker categoriser got wrong, and
+      // save the fix so the stored copy is right from now on.
+      const refreshed = stored.map(withFreshCategory);
+      if (refreshed.some((repo, i) => repo.category !== stored[i].category)) {
+        try {
+          await writeStored(refreshed);
+        } catch {
+          // The feed still shows the corrected categories either way.
+        }
+      }
+      return refreshed;
+    }
     const seeds = await getSeedRepos();
     const migrated = seeds.map((repo) => ({
       ...repo,
