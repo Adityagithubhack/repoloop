@@ -78,7 +78,12 @@ export interface CategorySignals {
 }
 
 function normalise(text: string): string {
-  return ` ${text.toLowerCase().replace(/[-_/]+/g, " ")} `;
+  const cleaned = text
+    .toLowerCase()
+    .replace(/[-_/]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return ` ${cleaned} `;
 }
 
 /**
@@ -102,10 +107,13 @@ export function categorise(signals: CategorySignals): Category {
   let bestScore = 0;
   for (const { category, words } of CATEGORY_SIGNALS) {
     let score = 0;
+    // Some signals normalise to the same text ("ai" and "ai-"); count
+    // each distinct signal once so duplicates cannot inflate a score.
+    const signals = [...new Set(words.map(normalise))];
     for (const field of fields) {
       let fieldScore = 0;
-      for (const word of words) {
-        if (field.text.includes(normalise(word))) fieldScore += field.weight;
+      for (const word of signals) {
+        if (field.text.includes(word)) fieldScore += field.weight;
       }
       score += field.cap ? Math.min(fieldScore, field.cap) : fieldScore;
     }

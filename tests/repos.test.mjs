@@ -62,6 +62,18 @@ test("a repo review exchange is filed as a developer tool", () => {
   );
 });
 
+test("an ai topic really counts, so Brahma stays AI / ML", () => {
+  assert.equal(
+    categorise({
+      name: "Automation-Hub-Brahma",
+      description: "Brahma — YouTube creation & growth workspace. AI prepares, human approves.",
+      language: "TypeScript",
+      topics: ["ai", "automation", "creator-tools", "nextjs", "supabase", "youtube"],
+    }),
+    "AI / ML",
+  );
+});
+
 test("the README opening files a repo with a vague description", () => {
   assert.equal(
     categorise({
