@@ -19,19 +19,6 @@ const CATEGORIES: Category[] = [
 type Filter = "All" | Category;
 type Sort = "trending" | "newest" | "recent" | "forks" | "name";
 
-const CATEGORY_COLOURS: Record<Filter, string> = {
-  All: "#6e8cff",
-  Website: "#38bdf8",
-  "AI / ML": "#a78bfa",
-  "Cyber Security": "#f87171",
-  "Mobile App": "#34d399",
-  Game: "#fbbf24",
-  "Bot / Automation": "#fb923c",
-  Data: "#2dd4bf",
-  "Tools / CLI": "#94a3b8",
-  Other: "#64748b",
-};
-
 function Icon({ path }: { path: string }) {
   return (
     <svg
@@ -135,55 +122,19 @@ function Topics({
   );
 }
 
-function RepoCard({ repo, index, activeTopic, onPickTopic, onShare }: { repo: RepoCardData; index: number; activeTopic: string; onPickTopic: (topic: string) => void; onShare: (repo: RepoCardData) => void }) {
+function RepoCard({ repo, activeTopic, onPickTopic, onShare }: { repo: RepoCardData; activeTopic: string; onPickTopic: (topic: string) => void; onShare: (repo: RepoCardData) => void }) {
   return (
-    <article className="card" style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}>
+    <article className="card">
       <div className="card-top">
-        <Image src={repo.ownerAvatar} alt="" width={34} height={34} className="avatar" />
-        <div className="card-title">
-          <a href={repo.url} target="_blank" rel="noreferrer">
-            {repo.owner} / <strong>{repo.name}</strong>
-          </a>
-          <span className="category" style={{ color: CATEGORY_COLOURS[repo.category], background: `${CATEGORY_COLOURS[repo.category]}1f`, borderColor: `${CATEGORY_COLOURS[repo.category]}45` }}>
-            {repo.category}
-          </span>
-        </div>
+        <Image src={repo.ownerAvatar} alt="" width={20} height={20} className="avatar" />
+        <a href={repo.url} target="_blank" rel="noreferrer" className="repo-name">
+          {repo.owner} / <strong>{repo.name}</strong>
+        </a>
+        <span className="category">{repo.category}</span>
       </div>
       <p className="description">{repo.description}</p>
-      <Topics repo={repo} max={4} activeTopic={activeTopic} onPick={onPickTopic} />
+      <Topics repo={repo} max={5} activeTopic={activeTopic} onPick={onPickTopic} />
       <Meta repo={repo} onShare={onShare} />
-    </article>
-  );
-}
-
-function FeaturedCard({ repo, activeTopic, onPickTopic, onShare }: { repo: RepoCardData; activeTopic: string; onPickTopic: (topic: string) => void; onShare: (repo: RepoCardData) => void }) {
-  return (
-    <article className="featured">
-      <div className="featured-main">
-        <span className="featured-tag">Featured</span>
-        <div className="card-top">
-          <Image src={repo.ownerAvatar} alt="" width={44} height={44} className="avatar" />
-          <div className="card-title">
-            <a href={repo.url} target="_blank" rel="noreferrer" className="featured-name">
-              {repo.owner} / <strong>{repo.name}</strong>
-            </a>
-            <span className="category" style={{ color: CATEGORY_COLOURS[repo.category], background: `${CATEGORY_COLOURS[repo.category]}1f`, borderColor: `${CATEGORY_COLOURS[repo.category]}45` }}>
-              {repo.category}
-            </span>
-          </div>
-        </div>
-        <p className="featured-description">{repo.description}</p>
-        <Topics repo={repo} max={6} activeTopic={activeTopic} onPick={onPickTopic} />
-        <Meta repo={repo} onShare={onShare} />
-      </div>
-      <div className="featured-side">
-        <span className="featured-initial" aria-hidden="true">{repo.name.charAt(0).toUpperCase()}</span>
-        <span className="featured-lang">{repo.language ?? "Code"}</span>
-        <div className="featured-stats">
-          <span><strong>★ {repo.stars}</strong><em>stars</em></span>
-          <span><strong>⑂ {repo.forks}</strong><em>forks</em></span>
-        </div>
-      </div>
     </article>
   );
 }
@@ -198,28 +149,7 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
   const [sort, setSort] = useState<Sort>("trending");
   const [query, setQuery] = useState("");
   const [toast, setToast] = useState<string | null>(null);
-  const [storiesScroll, setStoriesScroll] = useState({ left: false, right: true });
   const searchRef = useRef<HTMLInputElement>(null);
-  const storiesRef = useRef<HTMLDivElement>(null);
-
-  const updateStoriesScroll = () => {
-    const el = storiesRef.current;
-    if (!el) return;
-    setStoriesScroll({
-      left: el.scrollLeft > 4,
-      right: el.scrollLeft < el.scrollWidth - el.clientWidth - 4,
-    });
-  };
-
-  useEffect(() => {
-    updateStoriesScroll();
-    window.addEventListener("resize", updateStoriesScroll);
-    return () => window.removeEventListener("resize", updateStoriesScroll);
-  }, []);
-
-  const scrollStories = (direction: 1 | -1) => {
-    storiesRef.current?.scrollBy({ left: direction * 320, behavior: "smooth" });
-  };
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -306,7 +236,6 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
     [repos],
   );
 
-  const [featured, ...rest] = visible;
   const soon = (what: string) => setToast(`${what} is opening soon.`);
   const openSubmit = () => { setSubmitError(null); setSubmitOpen(true); };
   const submitRepo = async (event: React.FormEvent) => {
@@ -367,13 +296,38 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
 
   return (
     <div className="app">
-      <aside className="sidebar">
+      <header className="topbar">
         <span className="logo">
           <span className="logo-mark" aria-hidden="true">
             <Icon path={ICONS.loop} />
           </span>
-          <span className="logo-text">RepoLoop</span>
+          RepoLoop
         </span>
+        <label className="search">
+          <Icon path={ICONS.search} />
+          <input
+            ref={searchRef}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search repositories"
+            aria-label="Search repositories"
+          />
+          {query ? (
+            <button className="search-clear" onClick={() => setQuery("")} aria-label="Clear search">
+              ×
+            </button>
+          ) : (
+            <kbd className="search-key" aria-hidden="true">/</kbd>
+          )}
+        </label>
+        <button className="topbar-submit" onClick={openSubmit}>
+          <Icon path={ICONS.plus} />
+          <span>Submit a repo</span>
+        </button>
+      </header>
+
+      <div className="layout">
+      <aside className="sidebar">
 
         <nav className="side-nav" aria-label="Main">
           {navItems.map((item) => (
@@ -397,117 +351,44 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
               onClick={() => selectCategory(item)}
               aria-pressed={!searching && filter === item}
             >
-              <i className="dot" style={{ background: CATEGORY_COLOURS[item] }} />
+              
               <span>{item}</span>
-              <em>{counts.get(item) ?? 0}</em>
+              <em className="count">{counts.get(item) ?? 0}</em>
             </button>
           ))}
         </div>
 
-        <button className="submit-btn" onClick={openSubmit}>
-          <Icon path={ICONS.plus} />
-          <span>Submit a repo</span>
-        </button>
         <p className="side-note">Public GitHub repos only.</p>
       </aside>
 
       <main className="main">
-        <header className="topbar">
-          <span className="logo topbar-logo">
-            <span className="logo-mark" aria-hidden="true">
-              <Icon path={ICONS.loop} />
-            </span>
-            RepoLoop
-          </span>
-          <label className="search">
-            <Icon path={ICONS.search} />
-            <input
-              ref={searchRef}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search all categories"
-              aria-label="Search repositories"
-            />
-            {query && (
-              <button className="search-clear" onClick={() => setQuery("")} aria-label="Clear search">
-                ×
-              </button>
-            )}
-          </label>
-          <button className="topbar-submit" onClick={openSubmit}>
-            <Icon path={ICONS.plus} />
-            <span>Submit</span>
-          </button>
-        </header>
-
-        <section className="hero">
-          <span className="hero-eyebrow">Repo discovery · Review exchange</span>
-          <h1>Your repo deserves a real review.</h1>
+        <section className="page-head">
+          <h1>Explore repositories</h1>
           <p>
-            Drop in your repository. RepoLoop files it under the right category and
-            puts it in front of developers in your field. Review their work, and
-            yours gets reviewed in return.
+            Submit a public GitHub repository and RepoLoop files it under the right
+            category, so developers in your field can find it and review it.
+            Review their work, and yours gets reviewed in return.
           </p>
-          <div className="hero-stats">
-            <span className="stat-chip">
-              <strong>{repos.length}</strong> repos in the feed
-            </span>
-            <span className="stat-chip">
-              <strong>{CATEGORIES.filter((c) => (counts.get(c) ?? 0) > 0).length}</strong>{" "}
-              categories live
-            </span>
-            <span className="stat-chip">Honest reviews, voluntary likes</span>
-          </div>
+          <p className="page-meta">
+            {repos.length} {repos.length === 1 ? "repository" : "repositories"} ·{" "}
+            {CATEGORIES.filter((c) => (counts.get(c) ?? 0) > 0).length} categories ·{" "}
+            Honest reviews, voluntary likes
+          </p>
         </section>
 
-        <div
-          className={`stories-wrap${storiesScroll.left ? " can-scroll-left" : ""}${
-            storiesScroll.right ? " can-scroll-right" : ""
-          }`}
-        >
-          <button
-            className="stories-arrow stories-arrow-left"
-            onClick={() => scrollStories(-1)}
-            aria-label="Scroll categories left"
-            tabIndex={storiesScroll.left ? 0 : -1}
-          >
-            ‹
-          </button>
-          <div
-            className="stories"
-            role="tablist"
-            aria-label="Filter by category"
-            ref={storiesRef}
-            onScroll={updateStoriesScroll}
-          >
+        <div className="category-row" role="tablist" aria-label="Filter by category">
           {(["All", ...CATEGORIES] as Filter[]).map((item) => (
             <button
               key={item}
               role="tab"
               aria-selected={!searching && filter === item}
-              className={!searching && filter === item ? "story story-active" : "story"}
+              className={!searching && filter === item ? "category-pill category-pill-active" : "category-pill"}
               onClick={() => selectCategory(item)}
             >
-              <span
-                className="story-ring"
-                style={{ borderColor: CATEGORY_COLOURS[item] }}
-              >
-                <span className="story-initial">
-                  {item === "All" ? "∞" : item.charAt(0)}
-                </span>
-              </span>
-              <span className="story-label">{item}</span>
+              {item}
+              <span className="count">{counts.get(item) ?? 0}</span>
             </button>
           ))}
-          </div>
-          <button
-            className="stories-arrow stories-arrow-right"
-            onClick={() => scrollStories(1)}
-            aria-label="Scroll categories right"
-            tabIndex={storiesScroll.right ? 0 : -1}
-          >
-            ›
-          </button>
         </div>
 
         <section className="feed" aria-label="Repository feed">
@@ -578,16 +459,11 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
               )}
             </div>
           ) : (
-            <>
-              {featured && <FeaturedCard repo={featured} activeTopic={query} onPickTopic={pickTopic} onShare={shareRepo} />}
-              {rest.length > 0 && (
-                <div className="grid">
-                  {rest.map((repo, index) => (
-                    <RepoCard key={repo.fullName} repo={repo} index={index} activeTopic={query} onPickTopic={pickTopic} onShare={shareRepo} />
-                  ))}
-                </div>
-              )}
-            </>
+            <div className="repo-list">
+              {visible.map((repo) => (
+                <RepoCard key={repo.fullName} repo={repo} activeTopic={query} onPickTopic={pickTopic} onShare={shareRepo} />
+              ))}
+            </div>
           )}
         </section>
 
@@ -600,7 +476,7 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
       <aside className="rail">
         <section className="rail-card">
           <h2>Trending now</h2>
-          {trending.map((repo, index) => (
+          {trending.map((repo) => (
             <a
               key={repo.fullName}
               className="rail-repo"
@@ -608,7 +484,6 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
               target="_blank"
               rel="noreferrer"
             >
-              <span className="rail-rank">{String(index + 1).padStart(2, "0")}</span>
               <Image src={repo.ownerAvatar} alt="" width={30} height={30} className="avatar" />
               <span className="rail-repo-text">
                 <strong>{repo.name}</strong>
@@ -623,13 +498,14 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
         <section className="rail-card">
           <h2>How it works</h2>
           <ol className="how">
-            <li><span>1</span>Add your repository and it gets categorised automatically.</li>
-            <li><span>2</span>Review repos in your field with real, structured feedback.</li>
-            <li><span>3</span>Your repo enters the queue and gets reviewed in return.</li>
+            <li>Add your repository and it gets categorised automatically.</li>
+            <li>Review repos in your field with real, structured feedback.</li>
+            <li>Your repo enters the queue and gets reviewed in return.</li>
           </ol>
           <p className="rail-note">Likes stay voluntary, always.</p>
         </section>
       </aside>
+      </div>
 
       <nav className="tabbar" aria-label="Main">
         {navItems.slice(0, 2).map((item) => (
@@ -643,9 +519,7 @@ export default function Feed({ repos: initialRepos }: { repos: RepoCardData[] })
           </button>
         ))}
         <button className="tab tab-submit" onClick={openSubmit} aria-label="Submit a repo">
-          <span className="tab-submit-mark">
-            <Icon path={ICONS.plus} />
-          </span>
+          <Icon path={ICONS.plus} />
           <span>Submit</span>
         </button>
         {navItems.slice(2).map((item) => (
